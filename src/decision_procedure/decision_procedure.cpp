@@ -156,7 +156,8 @@ int decision_procedure::evaluate_delta_sat(
     cout << smt2_generatort::reach_to_smt2(path, boxes) << endl;
   }
 
-  solver_resultt first_res = solver.run(smt_filename, solver_opt);
+  solver_resultt first_res = solver.solve(smt_filename, solver_opt, 0);
+  //cout << "First result: " << first_res << "\n";
 
   if (global_config.debug)
     cout << "dReal result = " << first_res << "\n";
@@ -240,7 +241,8 @@ int decision_procedure::evaluate_complement(
     }
     smt_c_file.close();
     // calling dreal here
-    solver_resultt second_res = solver.run(smt_c_filename, solver_opt);
+    solver_resultt second_res = solver.solve(smt_c_filename, solver_opt, 0);
+    //cout << "Second result: " << second_res << "\n";
 
     if (global_config.debug)
       cout << "dReal result = " << second_res << "\n";

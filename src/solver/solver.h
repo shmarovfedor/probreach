@@ -85,7 +85,10 @@ public:
   {
   }
 
-  virtual solver_resultt run(std::string file_path, std::string args) const = 0;
+  virtual solver_resultt solve(
+      const std::string &file_path, 
+      const std::string &args, 
+      double timeout) const = 0;
 
   const std::string get_bin_path() const
   {
