@@ -293,7 +293,7 @@ public:
     return invariants;
   }
 
-  flowt &get_flow()
+  flowt &get_flow() const
   {
     return *flow;
   }

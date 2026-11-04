@@ -557,9 +557,16 @@ old::symbol_tablet new_to_old(symbol_tablet &e)
     }
     else if (auto ptr = dynamic_cast<var_declt *>(decl))
     {
-      sym_table.push_var(sym_name,
+      if (auto ptr2 = dynamic_cast<time_declt *>(decl))
+      {
+        continue;
+      }
+      else
+      {
+        sym_table.push_var(sym_name,
           new_to_old(ptr->get_domain().get_left()), 
           new_to_old(ptr->get_domain().get_right()));
+      }
     }
     else if (auto ptr = dynamic_cast<dist_declt *>(decl))
     {

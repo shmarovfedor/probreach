@@ -40,12 +40,12 @@ capd::interval algorithm::evaluate_pha_chernoff(
   samplert sampler(old::global_model.sym_table);
   // creating a solver
   dreal_solvert solver(global_config.solver_bin);
+  // getting all paths
+  std::vector<std::vector<old::modet *>> paths =
+    symex.get_all_paths(min_depth, max_depth);
 #pragma omp parallel for schedule(dynamic)
   for (long int ctr = 0; ctr < sample_size; ctr++)
   {
-    // getting all paths
-    std::vector<std::vector<old::modet *>> paths =
-      symex.get_all_paths(min_depth, max_depth);
     // getting a sample
     box b = sampler.get_random_sample();
     if (global_config.verbose)

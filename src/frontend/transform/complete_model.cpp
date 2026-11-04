@@ -30,7 +30,8 @@ void complete_modelt::visit(symbol_tablet &sym_table, flowt &flow)
   for (auto it = sym_table.cbegin(); it != sym_table.cend(); ++it)
   {
     if (std::find(ode_syms.cbegin(), ode_syms.cend(), it->first) 
-        == ode_syms.cend() && it->second->get_type() != "modet")
+        == ode_syms.cend() && it->second->get_type() != "modet" &&
+        it->second->get_type() != "time_declt")
     {
       std::unique_ptr<symbolt> sym = std::make_unique<symbolt>(it->first);
       std::unique_ptr<numbert> rhs = std::make_unique<numbert>("0.0");
@@ -54,7 +55,8 @@ void complete_modelt::visit(symbol_tablet &sym_table, reset_statet &reset)
   for (auto it = sym_table.cbegin(); it != sym_table.cend(); ++it)
   {
     if (std::find(assign_syms.cbegin(), assign_syms.cend(), it->first) 
-        == assign_syms.cend() && it->second->get_type() != "modet")
+        == assign_syms.cend() && it->second->get_type() != "modet" &&
+        it->second->get_type() != "time_declt")
     {
       std::unique_ptr<symbolt> sym = std::make_unique<symbolt>(it->first);
       std::unique_ptr<symbol_exprt> rhs = 

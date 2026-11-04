@@ -8,6 +8,7 @@
 #include <string>
 #include <ostream>
 #include <memory>
+#include <sstream>
 
 #include "symbol.h"
 #include "expr.h"
@@ -94,6 +95,44 @@ public:
   }
 };
 
+class time_declt : public var_declt
+{
+private:
+  std::unique_ptr<symbolt> mode_id;
+
+  static std::unique_ptr<symbolt> make_name(
+    const symbolt &sym, 
+    const symbolt &mode_id)
+  {
+    std::stringstream s;
+    s << sym.get_value() << "@" << mode_id.get_value();
+    return std::make_unique<symbolt>(s.str());
+  }
+
+public:
+  time_declt(
+      std::unique_ptr<symbolt> sym, 
+      std::unique_ptr<intervalt> domain,
+      std::unique_ptr<symbolt> mode_id) : 
+    var_declt(
+        make_name(*sym, *mode_id), 
+        std::move(domain)), 
+    mode_id(std::move(mode_id))
+  {
+  }
+
+  std::string get_type() const override
+  {
+    return "time_declt";
+  }
+
+  symbolt &get_mode_id()
+  {
+    return *mode_id;
+  }
+};
+
+
 class dist_declt : public declt
 {
 private:
@@ -120,5 +159,4 @@ public:
     return *dist;
   }
 };
-
 #endif // PROBREACH_DECL_H

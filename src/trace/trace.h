@@ -66,6 +66,28 @@ public:
     return transitions.empty();
   }
 
+  const transitiont* back()
+  {
+    return transitions.back();
+  }
+  
+  const transitiont* front()
+  {
+    return transitions.front();
+  }
+  
+  using iterator = std::vector<const transitiont*>::iterator;
+  using const_iterator = std::vector<const transitiont*>::const_iterator;
+  
+  iterator begin() { return transitions.begin(); }
+  iterator end() { return transitions.end(); }
+
+  const_iterator begin() const { return transitions.begin(); }
+  const_iterator end() const { return transitions.end(); }
+
+  const_iterator cbegin() const { return transitions.cbegin(); }
+  const_iterator cend() const { return transitions.cend(); }
+
   void print(std::ostream &out) const
   {
     out << *init << "\n";
