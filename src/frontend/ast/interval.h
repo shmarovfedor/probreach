@@ -29,7 +29,12 @@ public:
       right(other.right ? std::make_unique<numbert>(*other.right) : nullptr)
   {
   }
-
+  
+  std::unique_ptr<intervalt> clone() const
+  {
+    return std::make_unique<intervalt>(*this);
+  }
+  
   std::string get_type() const
   {
     return "intervalt";

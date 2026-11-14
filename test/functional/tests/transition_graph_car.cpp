@@ -51,7 +51,7 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
     std::cout << *trace << "\n";
     std::cout << "----------\n";
     path_formulat path_formula;
-    formula_builder.build(path_formula, *trace);
+    formula_builder.build(path_formula, *trace, sym_table);
     std::cout << "Path formula:\n";
     std::cout << path_formula;
     std::cout << "==========\n";

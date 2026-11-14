@@ -68,12 +68,12 @@ public:
     out << "d/dt[" << *sym << "] = " << *rhs;
   }
 
-  symbolt &get_symbol()
+  symbolt &get_symbol() const
   {
     return *sym;
   }
 
-  real_exprt &get_rhs()
+  real_exprt &get_rhs() const
   {
     return *rhs;
   }

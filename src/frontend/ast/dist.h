@@ -20,7 +20,8 @@ public:
   virtual std::string get_type() const = 0;
   virtual ~distt() = default;
   virtual void print(std::ostream &out) const = 0;
-
+  virtual std::unique_ptr<distt> clone() const = 0;
+  
   friend std::ostream &operator<<(std::ostream &os, const distt &e)
   {
     e.print(os);
@@ -41,6 +42,11 @@ public:
   interval_distt(std::unique_ptr<intervalt> interval)
     : interval(std::move(interval))
   {
+  }
+  
+  std::unique_ptr<distt> clone() const override
+  {
+    return std::make_unique<interval_distt>(interval->clone());
   }
   
   std::string get_type() const override
@@ -70,6 +76,13 @@ public:
   uniform_distt(std::unique_ptr<numbert> left, std::unique_ptr<numbert> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<distt> clone() const override
+  {
+    return std::make_unique<uniform_distt>(
+        std::make_unique<numbert>(*left),
+        std::make_unique<numbert>(*right));
   }
 
   std::string get_type() const override
@@ -105,6 +118,13 @@ public:
   {
   }
 
+  std::unique_ptr<distt> clone() const override
+  {
+    return std::make_unique<normal_distt>(
+        std::make_unique<numbert>(*mu),
+        std::make_unique<numbert>(*sigma));
+  }
+
   std::string get_type() const override
   {
     return "normal_distt";
@@ -134,6 +154,12 @@ private:
 public:
   exp_distt(std::unique_ptr<numbert> lambda) : lambda(std::move(lambda))
   {
+  }
+  
+  std::unique_ptr<distt> clone() const override
+  {
+    return std::make_unique<exp_distt>(
+        std::make_unique<numbert>(*lambda));
   }
 
   std::string get_type() const override
@@ -172,6 +198,18 @@ public:
     std::map<std::unique_ptr<numbert>, std::unique_ptr<numbert>> p_mass)
     : p_mass(std::move(p_mass))
   {
+  }
+  
+  std::unique_ptr<distt> clone() const override
+  {
+    std::map<std::unique_ptr<numbert>, std::unique_ptr<numbert>> p_mass_copy;
+    for (auto it = p_mass.cbegin(); it != p_mass.cend(); ++it)
+    {
+      p_mass_copy.emplace(
+          std::make_unique<numbert>(*(it->first)),
+          std::make_unique<numbert>(*(it->second)));
+    }
+    return std::make_unique<discrete_distt>(std::move(p_mass_copy));
   }
 
   std::string get_type() const override

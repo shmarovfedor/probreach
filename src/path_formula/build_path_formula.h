@@ -17,7 +17,10 @@ public:
   {
   }
 
-  void build(path_formulat &path_formula, tracet &trace);
+  void build(
+      path_formulat &path_formula, 
+      tracet &trace, 
+      symbol_tablet &sym_table);
 
 private:
 

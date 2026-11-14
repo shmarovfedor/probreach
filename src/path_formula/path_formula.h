@@ -11,8 +11,6 @@
 
 #include "ast.h"
 
-
-
 class path_segmentt
 {
 public:
@@ -24,6 +22,33 @@ public:
     e.print(os);
     return os;
   }
+  
+  virtual std::string get_type() const = 0;
+};
+
+class path_formulat
+{
+private:
+  std::vector<std::unique_ptr<path_segmentt>> segments;
+
+public:
+  path_formulat()
+  {
+  }
+
+  void push(std::unique_ptr<path_segmentt> segment);
+  
+  void print(std::ostream &out) const
+  {
+    for(auto &it : segments)
+      out << *it;
+  }
+  
+  friend std::ostream &operator<<(std::ostream &os, const path_formulat &e)
+  {
+    e.print(os);
+    return os;
+  }
 };
 
 /// This represents "init" expression, "goal" expression
@@ -31,110 +56,151 @@ public:
 class guard_segmentt : public path_segmentt
 {
 private:
-  bool_exprt *guard_expr = nullptr;
+  const bool_exprt &guard_expr;
 
 public:
-  guard_segmentt(bool_exprt *guard_expr) : guard_expr(guard_expr)
+  guard_segmentt(const bool_exprt &guard_expr) : guard_expr(guard_expr)
   {
   }
 
-  bool_exprt* get_expr()
+  const bool_exprt &get_expr()
   {
     return guard_expr;
   }
   
   void print(std::ostream &out) const override
   {
-    out << "; guard segment\n";
-    out << *guard_expr << "\n";
+    out << "; " << get_type() << "\n";
+    out << guard_expr << "\n";
   }
 };
 
 class init_guard_segmentt : public guard_segmentt
 {
+public:
+  init_guard_segmentt(const bool_exprt &guard_expr) : guard_segmentt(guard_expr)
+  {
+  }
+
+  std::string get_type() const override
+  {
+    return "init_guard_segmentt";
+  }
 };
 
 class goal_guard_segmentt : public guard_segmentt
 {
+public:
+  goal_guard_segmentt(const bool_exprt &guard_expr) : guard_segmentt(guard_expr)
+  {
+  }
+  
+  std::string get_type() const override
+  {
+    return "goal_guard_segmentt";
+  }
 };
 
 class jump_guard_segmentt : public guard_segmentt
 {
+public:
+  jump_guard_segmentt(const bool_exprt &guard_expr) : guard_segmentt(guard_expr)
+  {
+  }
+  
+  std::string get_type() const override
+  {
+    return "jump_guard_segmentt";
+  }
 };
 
 /// This represents initial assignments and reset assignments
 class assign_segmentt : public path_segmentt
 {
 private:
-  std::vector<assignt *> assigns;
+  std::vector<std::unique_ptr<assignt>> assigns;
 
 public:
-  assign_segmentt(std::vector<assignt *> assigns) : assigns(assigns)
+  
+  assign_segmentt(std::vector<std::unique_ptr<assignt>> assigns) : 
+    assigns(std::move(assigns))
   {
   }
 
-  assign_segmentt(std::vector<std::unique_ptr<assignt>>&& assigns)
-  {
-    for(auto &it : assigns)
-      this->assigns.push_back(it.get());
-  }
-
-  std::vector<assignt *> get_assignments()
+  std::vector<std::unique_ptr<assignt>> &get_assignments()
   {
     return assigns;
   }
   
   void print(std::ostream &out) const override
   {
-    out << "; assign segment\n";
-    for(auto it : assigns)
+    out << "; " << get_type() << "\n";
+    for(auto &it : assigns)
       out << *it << "\n";
   }
 };
 
 class init_assign_segmentt : public assign_segmentt
 {
+public:
+  init_assign_segmentt(std::vector<std::unique_ptr<assignt>> assigns)
+    : assign_segmentt(std::move(assigns))
+  {
+  }
+ 
+  std::string get_type() const override
+  {
+    return "init_assign_segmentt";
+  }
 };
 
 class reset_assign_segmentt : public assign_segmentt
 {
+public:
+  reset_assign_segmentt(std::vector<std::unique_ptr<assignt>> assigns)
+    : assign_segmentt(std::move(assigns))
+  {
+  }
+  
+  std::string get_type() const override
+  {
+    return "reset_assign_segmentt";
+  }
 };
 
 /// This represents mode ODEs
 class odes_segmentt : public path_segmentt
 {
 private:
-  std::vector<odet *> odes;
-  symbolt *time_sym;
+  std::vector<const odet *> odes;
+  std::unique_ptr<symbolt> time_sym;
 
 public:
-  odes_segmentt(std::vector<odet *> odes, symbolt *time_sym) : 
-    odes(odes), time_sym(time_sym)
+  odes_segmentt(std::vector<const odet *> odes, 
+      std::unique_ptr<symbolt> time_sym) : 
+    odes(odes), time_sym(std::move(time_sym))
   {
   }
 
-  odes_segmentt(std::vector<std::unique_ptr<odet>>&& odes, symbolt* time_sym)
-  {
-    for(auto &it : odes)
-      this->odes.push_back(it.get());
-
-    this->time_sym = time_sym;
-  }
-  
-  std::vector<odet *> get_odes()
+  std::vector<const odet *> &get_odes()
   {
     return odes;
   }
 
-  symbolt* get_time_symbol()
+  const symbolt &get_time_symbol() const
   {
-    return time_sym;
+    return *time_sym;
+  }
+  
+  std::string get_type() const override
+  {
+    return "odes_segmentt";
   }
   
   void print(std::ostream &out) const override
   {
-    out << "; odes segment\n";
-    for(auto it : odes)
+    out << "; " << get_type() << "\n";
+    for(auto &it : odes)
       out << "d[" << it->get_symbol() << "]/d[" << *time_sym << "] = "
         << it->get_rhs() << "\n";
   }
@@ -144,54 +210,34 @@ public:
 class invt_segmentt : public path_segmentt
 {
 private:
-  bool_exprt *invt_expr;
-  symbolt *time_sym;
+  const bool_exprt &invt_expr;
+  const symbolt &time_sym;
 
 public:
-  invt_segmentt(bool_exprt *invt_expr, symbolt *time_sym)
+  invt_segmentt(const bool_exprt &invt_expr, const symbolt &time_sym)
     : invt_expr(invt_expr), time_sym(time_sym)
   {
   }
 
-  bool_exprt* get_expr()
+  const bool_exprt &get_expr()
   {
     return invt_expr;
   }
 
-  symbolt* get_time_symbol()
+  const symbolt &get_time_symbol()
   {
     return time_sym;
   }
   
+  std::string get_type() const override
+  {
+    return "invt_segmentt";
+  }
+  
   void print(std::ostream &out) const override
   {
-    out << "; invariant segment\n";
-    out << "forallt(" << *time_sym << " | " << *invt_expr << ")\n";
-  }
-};
-
-class path_formulat
-{
-private:
-  std::vector<path_segmentt*> segments;
-
-public:
-  path_formulat()
-  {
-  }
-
-  void push(path_segmentt *segment);
-  
-  void print(std::ostream &out) const
-  {
-    for(auto it : segments)
-      out << *it;
-  }
-  
-  friend std::ostream &operator<<(std::ostream &os, const path_formulat &e)
-  {
-    e.print(os);
-    return os;
+    out << "; " << get_type() << "\n";
+    out << "invariant(" << time_sym << " | " << invt_expr << ")\n";
   }
 };
 #endif //PROBREACH_PATH_FORMULA_H

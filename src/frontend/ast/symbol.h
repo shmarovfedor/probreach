@@ -11,10 +11,10 @@
 class symbolt
 {
 private:
-  std::string value;
+  const std::string value;
 
 public:
-  symbolt(std::string value) : value(value)
+  symbolt(const std::string value) : value(value)
   {
   }
 
@@ -49,5 +49,4 @@ public:
     return os;
   }
 };
-
 #endif // PROBREACH_SYMBOL_H

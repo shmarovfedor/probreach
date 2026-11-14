@@ -23,6 +23,22 @@ public:
     : sym(std::move(sym)), rhs(std::move(rhs))
   {
   }
+  
+  std::unique_ptr<assignt> clone() const
+  {
+    if (auto rhs_value = dynamic_cast<real_exprt *>(rhs.get()))
+      return std::make_unique<assignt>(
+          std::make_unique<symbolt>(sym->get_value()), 
+          rhs_value->clone());
+    else if (auto rhs_value = dynamic_cast<intervalt *>(rhs.get()))
+      return std::make_unique<assignt>(
+          std::make_unique<symbolt>(sym->get_value()), 
+          rhs_value->clone());
+    else if (auto rhs_value = dynamic_cast<distt *>(rhs.get()))
+      return std::make_unique<assignt>(
+          std::make_unique<symbolt>(sym->get_value()), 
+          rhs_value->clone());
+  }
 
   void print(std::ostream &out) const
   {

@@ -32,17 +32,23 @@ class real_exprt : public exprt, public rvaluet
 {
 public:
   virtual ~real_exprt() = default;
+  virtual std::unique_ptr<real_exprt> clone() const = 0;
 };
 
 /// Real valued terminal values
 class symbol_exprt : public real_exprt
 {
 private:
-  std::string value;
+  const std::string value;
 
 public:
   symbol_exprt(std::string value) : value(value)
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<symbol_exprt>(*this);
   }
 
   bool operator==(const symbol_exprt &other) const
@@ -55,7 +61,7 @@ public:
     return "symbol_exprt";
   }
 
-  std::string get_value()
+  const std::string &get_value() const
   {
     return value;
   }
@@ -69,11 +75,16 @@ public:
 class numbert : public real_exprt
 {
 private:
-  std::string value;
+  const std::string value;
 
 public:
   numbert(std::string value) : value(value)
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<numbert>(*this);
   }
 
   bool operator==(const numbert &other) const
@@ -86,7 +97,7 @@ public:
     return "numbert";
   }
 
-  std::string get_value()
+  const std::string &get_value() const
   {
     return value;
   }
@@ -106,6 +117,11 @@ private:
 public:
   minust(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<minust>(value->clone());
   }
 
   std::string get_type() const override
@@ -133,6 +149,11 @@ private:
 public:
   plust(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<plust>(value->clone());
   }
 
   std::string get_type() const override
@@ -162,6 +183,11 @@ public:
   addt(std::unique_ptr<real_exprt> left, std::unique_ptr<real_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<addt>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -196,6 +222,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<subt>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -228,6 +259,11 @@ public:
   mult(std::unique_ptr<real_exprt> left, std::unique_ptr<real_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<mult>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -262,6 +298,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<divt>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -295,6 +336,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<powt>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -327,6 +373,11 @@ public:
   sqrtt(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<sqrtt>(value->clone());
+  }
 
   std::string get_type() const override
   {
@@ -352,6 +403,11 @@ private:
 public:
   abst(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<abst>(value->clone());
   }
 
   std::string get_type() const override
@@ -379,6 +435,11 @@ public:
   sint(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<sint>(value->clone());
+  }
 
   std::string get_type() const override
   {
@@ -404,6 +465,11 @@ private:
 public:
   cost(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<cost>(value->clone());
   }
 
   std::string get_type() const override
@@ -432,6 +498,11 @@ public:
   {
   }
 
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<tant>(value->clone());
+  }
+
   std::string get_type() const override
   {
     return "tant";
@@ -456,6 +527,11 @@ private:
 public:
   asint(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<asint>(value->clone());
   }
 
   std::string get_type() const override
@@ -483,6 +559,11 @@ public:
   acost(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<acost>(value->clone());
+  }
 
   std::string get_type() const override
   {
@@ -508,6 +589,11 @@ private:
 public:
   atant(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
+  }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<atant>(value->clone());
   }
 
   std::string get_type() const override
@@ -535,6 +621,11 @@ public:
   expt(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<expt>(value->clone());
+  }
 
   std::string get_type() const override
   {
@@ -561,6 +652,11 @@ public:
   logt(std::unique_ptr<real_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<real_exprt> clone() const override
+  {
+    return std::make_unique<logt>(value->clone());
+  }
 
   std::string get_type() const override
   {
@@ -583,6 +679,7 @@ class bool_exprt : public exprt
 {
 public:
   virtual ~bool_exprt() = default;
+  virtual std::unique_ptr<bool_exprt> clone() const = 0;
 };
 
 /// Boolean constants
@@ -591,6 +688,11 @@ class truet : public bool_exprt
   std::string get_type() const override
   {
     return "truet";
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<truet>();
   }
 
   void print(std::ostream &out) const override
@@ -604,6 +706,11 @@ class falset : public bool_exprt
   std::string get_type() const override
   {
     return "falset";
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<falset>();
   }
 
   void print(std::ostream &out) const override
@@ -625,6 +732,11 @@ public:
     std::unique_ptr<real_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<greater_thant>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -661,6 +773,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<less_thant>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -695,6 +812,11 @@ public:
     std::unique_ptr<real_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<greater_equalt>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -731,6 +853,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<less_equalt>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -763,6 +890,11 @@ public:
   equalt(std::unique_ptr<real_exprt> left, std::unique_ptr<real_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<equalt>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -799,6 +931,11 @@ public:
     : left(std::move(left)), right(std::move(right))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<not_equalt>(left->clone(), right->clone());
+  }
 
   std::string get_type() const override
   {
@@ -831,6 +968,11 @@ public:
   nott(std::unique_ptr<bool_exprt> value) : value(std::move(value))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<nott>(value->clone());
+  }
 
   bool_exprt &get_value()
   {
@@ -858,6 +1000,11 @@ public:
   implyt(std::unique_ptr<bool_exprt> left, std::unique_ptr<bool_exprt> right)
     : left(std::move(left)), right(std::move(right))
   {
+  }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    return std::make_unique<implyt>(left->clone(), right->clone());
   }
 
   std::string get_type() const override
@@ -891,6 +1038,14 @@ public:
     : operands(std::move(operands))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    std::vector<std::unique_ptr<bool_exprt>> new_ops;
+    for (auto &it : operands)
+      new_ops.push_back(it->clone());
+    return std::make_unique<andt>(std::move(new_ops));
+  }
 
   std::string get_type() const override
   {
@@ -921,6 +1076,14 @@ public:
     : operands(std::move(operands))
   {
   }
+  
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    std::vector<std::unique_ptr<bool_exprt>> new_ops;
+    for (auto &it : operands)
+      new_ops.push_back(it->clone());
+    return std::make_unique<ort>(std::move(new_ops));
+  }
 
   std::string get_type() const override
   {
@@ -950,6 +1113,14 @@ public:
   xort(std::vector<std::unique_ptr<bool_exprt>> operands)
     : operands(std::move(operands))
   {
+  }
+
+  std::unique_ptr<bool_exprt> clone() const override
+  {
+    std::vector<std::unique_ptr<bool_exprt>> new_ops;
+    for (auto &it : operands)
+      new_ops.push_back(it->clone());
+    return std::make_unique<xort>(std::move(new_ops));
   }
 
   std::string get_type() const override
