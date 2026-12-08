@@ -10,7 +10,7 @@ tracet *build_tracest::next()
   {
     trace_pending = false;
     stack.pop_back();
-    if(!current_trace.is_empty())
+    if(!current_trace.empty())
       current_trace.pop_transition();
   }
     
@@ -39,7 +39,7 @@ tracet *build_tracest::next()
       // reached the depth but the last mode is not the goal mode;
       // need to backtrack
       stack.pop_back();
-      if(!current_trace.is_empty())
+      if(!current_trace.empty())
         current_trace.pop_transition();
 
       continue;
@@ -52,7 +52,7 @@ tracet *build_tracest::next()
     {
       stack.pop_back();
 
-      if(!current_trace.is_empty())
+      if(!current_trace.empty())
         current_trace.pop_transition();
 
       continue;
@@ -63,7 +63,7 @@ tracet *build_tracest::next()
     {
       stack.pop_back();
 
-      if(!current_trace.is_empty())
+      if(!current_trace.empty())
         current_trace.pop_transition();
 
       continue;

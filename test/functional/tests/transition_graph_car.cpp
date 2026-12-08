@@ -24,9 +24,14 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
 {
   // parsing the model
   frontendt frontend;
-  if (frontend.parse(
-        string(PROBREACH_TEST_MODELS_DIR) + 
-        string("/cars/car_stopping_nonlinear_1.pdrh")) != 0)
+  
+  //std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
+  //  "/cars/car_stopping_nonlinear_1.pdrh";
+
+  std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
+    "good/good_4.pdrh";
+
+  if (frontend.parse(model_path) != 0)
     return EXIT_FAILURE;
 
   modelt &model = frontend.get_model(); 
@@ -37,21 +42,23 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   std::cout << sym_table;
   complete_modelt completer;
   completer.run(sym_table, model);
+  std::cout << "Completed Model:\n";
+  std::cout << model << "\n";
   build_transition_grapht transition_graph_builder(sym_table);
   transition_grapht graph;
   transition_graph_builder.build(graph);
-  std::cout << model << "\n";
   std::cout << "Transition graph:\n";
   std::cout << graph;
-  build_tracest trace_gen(model, graph, sym_table, 3);
+  //build_tracest trace_gen(model, graph, sym_table, 3);
+  build_tracest trace_gen(model, graph, sym_table, 0);
   std::cout << "Traces:\n";
-  build_path_formulat formula_builder;
+  build_path_formulat formula_builder(sym_table);
   while (tracet* trace = trace_gen.next())
   {
     std::cout << *trace << "\n";
     std::cout << "----------\n";
     path_formulat path_formula;
-    formula_builder.build(path_formula, *trace, sym_table);
+    formula_builder.build(path_formula, *trace);
     std::cout << "Path formula:\n";
     std::cout << path_formula;
     std::cout << "==========\n";

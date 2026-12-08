@@ -26,31 +26,6 @@ public:
   virtual std::string get_type() const = 0;
 };
 
-class path_formulat
-{
-private:
-  std::vector<std::unique_ptr<path_segmentt>> segments;
-
-public:
-  path_formulat()
-  {
-  }
-
-  void push(std::unique_ptr<path_segmentt> segment);
-  
-  void print(std::ostream &out) const
-  {
-    for(auto &it : segments)
-      out << *it;
-  }
-  
-  friend std::ostream &operator<<(std::ostream &os, const path_formulat &e)
-  {
-    e.print(os);
-    return os;
-  }
-};
-
 /// This represents "init" expression, "goal" expression
 /// and "jump" guard expression
 class guard_segmentt : public path_segmentt
@@ -173,11 +148,11 @@ class odes_segmentt : public path_segmentt
 {
 private:
   std::vector<const odet *> odes;
-  std::unique_ptr<symbolt> time_sym;
+  const symbolt &time_sym;
 
 public:
   odes_segmentt(std::vector<const odet *> odes, 
-      std::unique_ptr<symbolt> time_sym) : 
+      const symbolt &time_sym) : 
     odes(odes), time_sym(std::move(time_sym))
   {
   }
@@ -187,9 +162,9 @@ public:
     return odes;
   }
 
-  const symbolt &get_time_symbol() const
+  const symbolt &get_time_symbol()
   {
-    return *time_sym;
+    return time_sym;
   }
   
   std::string get_type() const override
@@ -201,7 +176,7 @@ public:
   {
     out << "; " << get_type() << "\n";
     for(auto &it : odes)
-      out << "d[" << it->get_symbol() << "]/d[" << *time_sym << "] = "
+      out << "d[" << it->get_symbol() << "]/d[" << time_sym << "] = "
         << it->get_rhs() << "\n";
   }
 };
@@ -239,5 +214,43 @@ public:
     out << "; " << get_type() << "\n";
     out << "invariant(" << time_sym << " | " << invt_expr << ")\n";
   }
+};
+
+class path_formulat
+{
+private:
+  std::vector<std::unique_ptr<path_segmentt>> segments;
+
+public:
+  path_formulat()
+  {
+  }
+
+  void print(std::ostream &out) const
+  {
+    for(auto &it : segments)
+      out << *it;
+  }
+  
+  friend std::ostream &operator<<(std::ostream &os, const path_formulat &e)
+  {
+    e.print(os);
+    return os;
+  }
+
+  void push(std::unique_ptr<path_segmentt> segment);
+
+  void push(std::unique_ptr<assign_segmentt> segment);
+  void push(std::unique_ptr<init_assign_segmentt> segment);
+  void push(std::unique_ptr<reset_assign_segmentt> segment);
+
+  void push(std::unique_ptr<guard_segmentt> segment);
+  void push(std::unique_ptr<init_guard_segmentt> segment);
+  void push(std::unique_ptr<jump_guard_segmentt> segment);
+  void push(std::unique_ptr<goal_guard_segmentt> segment);
+
+  void push(std::unique_ptr<invt_segmentt> segment);
+  
+  void push(std::unique_ptr<odes_segmentt> segment);
 };
 #endif //PROBREACH_PATH_FORMULA_H

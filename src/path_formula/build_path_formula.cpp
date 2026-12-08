@@ -14,10 +14,9 @@ time_declt* get_time_var_at(symbol_tablet &sym_table, symbolt mode_id)
   return nullptr;
 }
 
-void build_path_formulat::build(
-    path_formulat &path_formula, 
-    tracet &trace,
-    symbol_tablet &sym_table)
+void build_path_formulat::build_init_assign_segment(
+    path_formulat &path_formula,
+    tracet &trace)
 {
   // turning the symbol table into an initial assignment segment
   std::vector<std::unique_ptr<assignt>> init_assigns;
@@ -85,47 +84,81 @@ void build_path_formulat::build(
       }
     }
   }
+  std::cout << "Here 0\n";
   auto init_assign = std::make_unique<init_assign_segmentt>(
       std::move(init_assigns));
   path_formula.push(std::move(init_assign));
+}
 
-  auto init = std::make_unique<init_guard_segmentt>(trace.get_init()->get_condition());
+void build_path_formulat::build_init_guard_segment(
+    path_formulat &path_formula,
+    tracet &trace)
+{
+  auto init = 
+    std::make_unique<init_guard_segmentt>(trace.get_init()->get_condition());
   path_formula.push(std::move(init));
+}
+  
+void build_path_formulat::build_odes_segment(
+    path_formulat &path_formula, 
+    const modet *mode)
+{
+  auto time_var_decl = get_time_var_at(sym_table, mode->get_symbol());
+  std::vector<const odet*> odes;
+  for (auto &it : mode->get_flow().get_odes())
+    odes.push_back(it.get());
+  
+  auto odes_seg = std::make_unique<odes_segmentt>(
+      odes,
+      time_var_decl->get_symbol());
+  path_formula.push(std::move(odes_seg));
+}
+  
+void build_path_formulat::build_jump_guard_segment(
+    path_formulat &path_formula, 
+    const transitiont *transition)
+{
+  auto jump = 
+    std::make_unique<jump_guard_segmentt>(transition->get_jump()->get_guard());
+  path_formula.push(std::move(jump));
+}
+  
+void build_path_formulat::build_reset_assign_segment(
+    path_formulat &path_formula, 
+    const transitiont *transition)
+{
+  std::vector<std::unique_ptr<assignt>> reset_assigns;
+  for (auto &it : transition->get_jump()->get_reset().get_assignments())
+    reset_assigns.push_back(it->clone());
+  auto reset = std::make_unique<reset_assign_segmentt>(
+    std::move(reset_assigns));
+  path_formula.push(std::move(reset));
+}
+  
+void build_path_formulat::build_goal_guard_segment(
+    path_formulat &path_formula, 
+    tracet &trace)
+{
+  auto goal = 
+    std::make_unique<goal_guard_segmentt>(trace.get_goal()->get_condition());
+  path_formula.push(std::move(goal));
+}
+
+void build_path_formulat::build(path_formulat &path_formula, tracet &trace)
+{
+  build_init_assign_segment(path_formula, trace);
+  build_init_guard_segment(path_formula, trace);
+  
   for (auto tr : trace)
   {
-    auto time_var_decl = get_time_var_at(sym_table, 
-        tr->get_source()->get_symbol());
-    std::vector<const odet*> odes;
-    for (auto &it : tr->get_source()->get_flow().get_odes())
-      odes.push_back(it.get());
-    
-    auto odes_seg = std::make_unique<odes_segmentt>(
-        odes,
-        std::make_unique<symbolt>(time_var_decl->get_symbol().get_value()));
-    path_formula.push(std::move(odes_seg));
-    
-    auto jump = std::make_unique<jump_guard_segmentt>(tr->get_jump()->get_guard());
-    path_formula.push(std::move(jump));
-
-    std::vector<std::unique_ptr<assignt>> reset_assigns;
-    for (auto &it : tr->get_jump()->get_reset().get_assignments())
-      reset_assigns.push_back(it->clone());
-    auto reset = std::make_unique<reset_assign_segmentt>(
-        std::move(reset_assigns));
-    path_formula.push(std::move(reset));
+    build_odes_segment(path_formula, tr->get_source());
+    build_jump_guard_segment(path_formula, tr);
+    build_reset_assign_segment(path_formula, tr);
   }
-  auto final_time_var_decl = get_time_var_at(sym_table, 
-      trace.back()->get_target()->get_symbol());
   
-  std::vector<const odet*> final_odes;
-  for (auto &it : trace.back()->get_target()->get_flow().get_odes())
-    final_odes.push_back(it.get());
-   
-  auto final_odes_seg = std::make_unique<odes_segmentt>(
-      final_odes,
-      std::make_unique<symbolt>(final_time_var_decl->get_symbol().get_value()));
-  path_formula.push(std::move(final_odes_seg));
+  const modet* goal_mode = dynamic_cast<const modet *>(
+    sym_table.lookup(trace.get_goal()->get_mode_id()));
 
-  auto goal = std::make_unique<goal_guard_segmentt>(trace.get_goal()->get_condition());
-  path_formula.push(std::move(goal));
+  build_odes_segment(path_formula, goal_mode);
+  build_goal_guard_segment(path_formula, trace);
 }

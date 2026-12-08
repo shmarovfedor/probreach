@@ -61,9 +61,14 @@ public:
     return transitions.at(idx);
   }
 
-  bool is_empty() const
+  bool empty() const
   {
     return transitions.empty();
+  }
+
+  const size_t size()
+  {
+    return transitions.size();
   }
 
   const transitiont* back()
@@ -93,7 +98,7 @@ public:
     out << *init << "\n";
     out << "    |\n";
     out << "    v\n";
-    if (is_empty())
+    if (empty())
     {
       out << "   [X]\n";
       out << "    |\n";
