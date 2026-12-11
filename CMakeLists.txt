@@ -91,6 +91,7 @@ include_directories("${PROBREACH_SOURCE_DIR}/trace")
 include_directories("${PROBREACH_SOURCE_DIR}/path_formula")
 include_directories("${PROBREACH_SOURCE_DIR}/analysis")
 include_directories("${PROBREACH_SOURCE_DIR}/solver")
+include_directories("${PROBREACH_SOURCE_DIR}/ssa")
 
 # searching for GSL
 find_package(GSL)

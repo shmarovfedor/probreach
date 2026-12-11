@@ -40,9 +40,15 @@ class symbol_exprt : public real_exprt
 {
 private:
   const std::string value;
+  const symbolt symbol;
 
 public:
-  symbol_exprt(std::string value) : value(value)
+  symbol_exprt(const std::string &value) : value(value), symbol(value)
+  {
+  }
+
+  symbol_exprt(const symbolt &symbol) 
+    : value(symbol.get_value()), symbol(symbol)
   {
   }
   
@@ -64,6 +70,11 @@ public:
   const std::string &get_value() const
   {
     return value;
+  }
+
+  const symbolt &get_symbol() const
+  {
+    return symbol;
   }
 
   void print(std::ostream &out) const override
@@ -129,7 +140,7 @@ public:
     return "minust";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -161,7 +172,7 @@ public:
     return "plust";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -195,12 +206,12 @@ public:
     return "addt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -233,12 +244,12 @@ public:
     return "subt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -271,12 +282,12 @@ public:
     return "mult";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -309,12 +320,12 @@ public:
     return "divt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -347,12 +358,12 @@ public:
     return "powt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -384,7 +395,7 @@ public:
     return "sqrtt";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -415,7 +426,7 @@ public:
     return "abst";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -446,7 +457,7 @@ public:
     return "sint";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -477,7 +488,7 @@ public:
     return "cost";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -508,7 +519,7 @@ public:
     return "tant";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -539,7 +550,7 @@ public:
     return "asint";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -570,7 +581,7 @@ public:
     return "acost";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -601,7 +612,7 @@ public:
     return "atant";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -632,7 +643,7 @@ public:
     return "expt";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -663,7 +674,7 @@ public:
     return "logt";
   }
 
-  real_exprt &get_value()
+  real_exprt &get_value() const
   {
     return *value;
   }
@@ -744,12 +755,12 @@ public:
     return "greater_thant";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -784,12 +795,12 @@ public:
     return "less_thant";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -824,12 +835,12 @@ public:
     return "greater_equalt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -864,12 +875,12 @@ public:
     return "less_equalt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -902,12 +913,12 @@ public:
     return "equalt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -942,12 +953,12 @@ public:
     return "not_equalt";
   }
 
-  real_exprt &get_left()
+  real_exprt &get_left() const
   {
     return *left;
   }
 
-  real_exprt &get_right()
+  real_exprt &get_right() const
   {
     return *right;
   }
@@ -974,7 +985,7 @@ public:
     return std::make_unique<nott>(value->clone());
   }
 
-  bool_exprt &get_value()
+  bool_exprt &get_value() const
   {
     return *value;
   }
@@ -1012,12 +1023,12 @@ public:
     return "implyt";
   }
 
-  bool_exprt &get_left()
+  bool_exprt &get_left() const
   {
     return *left;
   }
 
-  bool_exprt &get_right()
+  bool_exprt &get_right() const
   {
     return *right;
   }
@@ -1052,7 +1063,7 @@ public:
     return "andt";
   }
 
-  std::vector<std::unique_ptr<bool_exprt>> &get_operands()
+  const std::vector<std::unique_ptr<bool_exprt>> &get_operands() const
   {
     return operands;
   }
@@ -1090,7 +1101,7 @@ public:
     return "ort";
   }
 
-  std::vector<std::unique_ptr<bool_exprt>> &get_operands()
+  const std::vector<std::unique_ptr<bool_exprt>> &get_operands() const
   {
     return operands;
   }
@@ -1128,7 +1139,7 @@ public:
     return "xort";
   }
 
-  std::vector<std::unique_ptr<bool_exprt>> &get_operands()
+  const std::vector<std::unique_ptr<bool_exprt>> &get_operands() const
   {
     return operands;
   }

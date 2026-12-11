@@ -11,6 +11,7 @@ file(GLOB PROBREACH_ANALYSIS_SRC
         ${PROBREACH_SOURCE_DIR}/trace/build_traces.cpp
         ${PROBREACH_SOURCE_DIR}/path_formula/path_formula.cpp
         ${PROBREACH_SOURCE_DIR}/path_formula/build_path_formula.cpp
+        ${PROBREACH_SOURCE_DIR}/ssa/build_ssa_path_formula.cpp
         ${PROBREACH_SOURCE_DIR}/solver/dreal_solver.cpp
         ${PROBREACH_SOURCE_DIR}/codegen/smt2_generator.cpp)
 

@@ -84,7 +84,6 @@ void build_path_formulat::build_init_assign_segment(
       }
     }
   }
-  std::cout << "Here 0\n";
   auto init_assign = std::make_unique<init_assign_segmentt>(
       std::move(init_assigns));
   path_formula.push(std::move(init_assign));
@@ -110,7 +109,8 @@ void build_path_formulat::build_odes_segment(
   
   auto odes_seg = std::make_unique<odes_segmentt>(
       odes,
-      time_var_decl->get_symbol());
+      time_var_decl->get_symbol(),
+      mode);
   path_formula.push(std::move(odes_seg));
 }
   

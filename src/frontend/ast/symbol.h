@@ -14,9 +14,15 @@ private:
   const std::string value;
 
 public:
+  symbolt(const symbolt &symbol) : value(symbol.get_value())
+  {
+  }
+
   symbolt(const std::string value) : value(value)
   {
   }
+
+  virtual ~symbolt() = default;
 
   bool operator==(const symbolt &other) const
   {
@@ -38,7 +44,7 @@ public:
     return value;
   }
 
-  void print(std::ostream &out) const
+  virtual void print(std::ostream &out) const
   {
     out << value;
   }

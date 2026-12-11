@@ -149,11 +149,12 @@ class odes_segmentt : public path_segmentt
 private:
   std::vector<const odet *> odes;
   const symbolt &time_sym;
+  const modet *mode;
 
 public:
   odes_segmentt(std::vector<const odet *> odes, 
-      const symbolt &time_sym) : 
-    odes(odes), time_sym(std::move(time_sym))
+      const symbolt &time_sym, const modet *mode) : 
+    odes(odes), time_sym(std::move(time_sym)), mode(mode)
   {
   }
 
@@ -166,18 +167,25 @@ public:
   {
     return time_sym;
   }
+
+  const modet &get_mode()
+  {
+    return *mode;
+  }
   
   std::string get_type() const override
   {
     return "odes_segmentt";
   }
-  
+ 
   void print(std::ostream &out) const override
   {
     out << "; " << get_type() << "\n";
+    out << "[";
     for(auto &it : odes)
-      out << "d[" << it->get_symbol() << "]/d[" << time_sym << "] = "
-        << it->get_rhs() << "\n";
+      out << it->get_symbol() << ", ";
+
+    out << "] = flow(@" << mode->get_symbol() << " | " << time_sym << ")\n";
   }
 };
 
@@ -187,10 +195,14 @@ class invt_segmentt : public path_segmentt
 private:
   const bool_exprt &invt_expr;
   const symbolt &time_sym;
+  const modet *mode;
 
 public:
-  invt_segmentt(const bool_exprt &invt_expr, const symbolt &time_sym)
-    : invt_expr(invt_expr), time_sym(time_sym)
+  invt_segmentt(
+      const bool_exprt &invt_expr, 
+      const symbolt &time_sym, 
+      const modet *mode)
+    : invt_expr(invt_expr), time_sym(time_sym), mode(mode)
   {
   }
 
@@ -224,6 +236,11 @@ private:
 public:
   path_formulat()
   {
+  }
+
+  const std::vector<std::unique_ptr<path_segmentt>> &get_segments() const
+  {
+    return segments;
   }
 
   void print(std::ostream &out) const
