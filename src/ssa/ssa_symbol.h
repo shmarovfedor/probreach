@@ -33,7 +33,17 @@ public:
           role(role)
   {
   }
-  
+
+  const size_t get_depth() const
+  {
+    return depth;
+  }
+
+  std::unique_ptr<symbolt> clone() const override
+  {
+    return std::make_unique<ssa_symbolt>(*this);
+  }
+
   void print(std::ostream &out) const override
   {
     symbolt::print(out);

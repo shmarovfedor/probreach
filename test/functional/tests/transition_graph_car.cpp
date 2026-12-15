@@ -57,6 +57,7 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   //build_tracest trace_gen(model, graph, sym_table, 0);
   std::cout << "Traces:\n";
   build_path_formulat formula_builder(sym_table);
+  build_ssa_path_formulat ssa_formula_builder;
   while (tracet* trace = trace_gen.next())
   {
     std::cout << *trace << "\n";
@@ -65,13 +66,11 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
     formula_builder.build(path_formula, *trace);
     std::cout << "Path formula:\n";
     std::cout << path_formula;
-    std::cout << "==========\n";
+    std::cout << "++++++++++\n";
     ssa_path_formulat ssa_path_formula;
-    build_ssa_path_formulat ssa_formula_builder;
+    ssa_formula_builder.build(path_formula, ssa_path_formula);
+    std::cout << "SSA path formula:\n";
+    std::cout << ssa_path_formula;
+    std::cout << "==========\n";
   }
-  symbolt sym("x");
-  std::cout << "Symbol: " << sym << "\n";
-  ssa_symbolt ssa_sym(sym, nullptr, 3, ssa_flow_rolet::solution);
-  std::cout << "SSA symbol: " << ssa_sym << "\n";
-  ssa_contextt context;
 }

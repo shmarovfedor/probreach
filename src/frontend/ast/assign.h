@@ -51,12 +51,12 @@ public:
       out << *rhs_value;
   }
 
-  symbolt &get_symbol()
+  symbolt &get_symbol() const
   {
     return *sym;
   }
 
-  rvaluet &get_rhs()
+  rvaluet &get_rhs() const
   {
     return *rhs;
   }

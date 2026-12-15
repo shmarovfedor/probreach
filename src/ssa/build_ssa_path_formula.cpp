@@ -1,15 +1,178 @@
 #include "build_ssa_path_formula.h"
 
+#include <iostream>
+#include <cassert>
+
 void build_ssa_path_formulat::build(
   const path_formulat &path,
   ssa_path_formulat &result)
 {
   context = ssa_contextt();
-
+  
   for(const auto &segment : path.get_segments())
     build_segment(*segment, result);
-
+  
   return result;
+}
+
+void build_ssa_path_formulat::build_init_assign_segment(
+  const init_assign_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  std::vector<std::unique_ptr<assignt>> new_assigns;
+  for (auto &it : segment.get_assignments())
+  {
+    ssa_symbolt ssa_sym = context.make_ssa_symbol(
+        it->get_symbol(),
+        segment.get_mode(),
+        0,
+        ssa_flow_rolet::initial);
+
+    std::unique_ptr<rvaluet> new_rhs;
+    if (auto rhs_value = dynamic_cast<real_exprt *>(&it->get_rhs()))
+    {
+      new_rhs = build_real_expr(*rhs_value);
+    }
+    else if (auto rhs_value = dynamic_cast<intervalt *>(&it->get_rhs()))
+    {
+      new_rhs = rhs_value->clone();
+    }
+    else if (auto rhs_value = dynamic_cast<distt *>(&it->get_rhs()))
+    {
+      new_rhs = rhs_value->clone();
+    }
+
+    std::unique_ptr<assignt> new_assign = std::make_unique<assignt>(
+        std::make_unique<ssa_symbolt>(ssa_sym),
+        std::move(new_rhs));
+    
+    new_assigns.push_back(std::move(new_assign));
+    
+    context.set_current_version(it->get_symbol(), ssa_sym);
+  }
+
+  result.push(std::make_unique<init_assign_segmentt>(
+        segment.get_mode(),
+        std::move(new_assigns)));
+}
+
+void build_ssa_path_formulat::build_reset_assign_segment(
+  const reset_assign_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  std::vector<std::unique_ptr<assignt>> new_assigns;
+  for (auto &it : segment.get_assignments())
+  {
+    const ssa_symbolt &cur_ssa = context.get_current_version(it->get_symbol());
+    
+    ssa_symbolt ssa_sym = context.make_ssa_symbol(
+        it->get_symbol(),
+        segment.get_mode(),
+        cur_ssa.get_depth() + 1,
+        ssa_flow_rolet::initial);
+
+    std::unique_ptr<rvaluet> new_rhs;
+    if (auto rhs_value = dynamic_cast<real_exprt *>(&it->get_rhs()))
+    {
+      new_rhs = build_real_expr(*rhs_value);
+    }
+    else if (auto rhs_value = dynamic_cast<intervalt *>(&it->get_rhs()))
+    {
+      new_rhs = rhs_value->clone();
+    }
+    else if (auto rhs_value = dynamic_cast<distt *>(&it->get_rhs()))
+    {
+      new_rhs = rhs_value->clone();
+    }
+
+    std::unique_ptr<assignt> new_assign = std::make_unique<assignt>(
+        std::make_unique<ssa_symbolt>(ssa_sym),
+        std::move(new_rhs));
+    
+    new_assigns.push_back(std::move(new_assign));
+   
+    context.set_current_version(it->get_symbol(), ssa_sym);
+  }
+
+  result.push(std::make_unique<reset_assign_segmentt>(
+        segment.get_mode(),
+        std::move(new_assigns)));
+}
+
+void build_ssa_path_formulat::build_init_guard_segment(
+  const init_guard_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  auto &expr = segment.get_expr();
+  
+  auto new_segment = std::make_unique<init_guard_segmentt>(
+    segment.get_mode(),
+    build_bool_expr(expr));
+
+  result.push(std::move(new_segment));
+}
+
+void build_ssa_path_formulat::build_jump_guard_segment(
+  const jump_guard_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  auto &expr = segment.get_expr();
+  
+  auto new_segment = std::make_unique<jump_guard_segmentt>(
+    segment.get_mode(),
+    build_bool_expr(expr));
+
+  result.push(std::move(new_segment));
+}
+
+void build_ssa_path_formulat::build_goal_guard_segment(
+  const goal_guard_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  auto &expr = segment.get_expr();
+  
+  auto new_segment = std::make_unique<goal_guard_segmentt>(
+    segment.get_mode(),
+    build_bool_expr(expr));
+
+  result.push(std::move(new_segment));
+}
+
+void build_ssa_path_formulat::build_invt_segment(
+  const invt_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  assert(0 && "Not yet implemented");
+}
+
+void build_ssa_path_formulat::build_odes_segment(
+  const odes_segmentt &segment,
+  ssa_path_formulat &result)
+{
+  std::vector<std::unique_ptr<symbolt>> new_init_syms;
+  std::vector<std::unique_ptr<symbolt>> new_sol_syms;
+  for (auto &sym : segment.get_initial_symbols())
+  {
+    auto init_ssa = context.get_current_version(*sym);
+    auto sol_ssa = context.make_ssa_symbol(
+        *sym,
+        segment.get_mode(),
+        init_ssa.get_depth(),
+        ssa_flow_rolet::solution);
+    
+    new_init_syms.push_back(init_ssa.clone());
+    new_sol_syms.push_back(sol_ssa.clone());
+
+    context.set_current_version(*sym, sol_ssa);
+  }
+
+  auto new_segment = std::make_unique<odes_segmentt>(
+    segment.get_mode(),
+    std::move(new_init_syms),
+    std::move(new_sol_syms),
+    segment.get_time_symbol());
+
+  result.push(std::move(new_segment));
 }
 
 void build_ssa_path_formulat::build_segment(
@@ -68,8 +231,8 @@ std::unique_ptr<real_exprt> build_ssa_path_formulat::build_real_expr(
   {
     const symbolt &original = e->get_symbol();
     const ssa_symbolt &ssa = context.get_current_version(original);
-
-    return std::make_unique<symbol_exprt>(ssa);
+    
+    return std::make_unique<symbol_exprt>(ssa.clone());
   }
 
   if(auto e = dynamic_cast<const numbert *>(&expr))

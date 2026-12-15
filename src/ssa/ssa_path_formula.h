@@ -30,6 +30,17 @@ public:
     return path.get_segments();
   }
 
+  void print(std::ostream &out) const
+  {
+    path.print(out);
+  }
+  
+  friend std::ostream &operator<<(std::ostream &os, const ssa_path_formulat &e)
+  {
+    e.print(os);
+    return os;
+  }
+
 };
 #endif //PROBREACH_SSA_PATH_FORMULA_H
 

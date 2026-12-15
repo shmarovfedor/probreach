@@ -12,6 +12,8 @@
 
 #include "rvalue.h"
 
+#include <iostream>
+
 /// General representation of an expression
 class exprt
 {
@@ -40,15 +42,28 @@ class symbol_exprt : public real_exprt
 {
 private:
   const std::string value;
-  const symbolt symbol;
+  std::unique_ptr<symbolt> symbol;
 
 public:
-  symbol_exprt(const std::string &value) : value(value), symbol(value)
+  symbol_exprt(const std::string &value) 
+    : value(value), symbol(std::make_unique<symbolt>(value))
   {
   }
 
   symbol_exprt(const symbolt &symbol) 
-    : value(symbol.get_value()), symbol(symbol)
+    : value(symbol.get_value()), symbol(std::make_unique<symbolt>(symbol))
+  {
+  }
+
+  symbol_exprt(std::unique_ptr<symbolt> symbol) 
+    : value(symbol->get_value()), symbol(std::move(symbol))
+  {
+  }
+
+  symbol_exprt(const symbol_exprt& other)
+    : real_exprt(other),
+      value(other.value),
+      symbol(other.symbol ? other.symbol->clone() : nullptr)
   {
   }
   
@@ -59,7 +74,7 @@ public:
 
   bool operator==(const symbol_exprt &other) const
   {
-    return value == other.value;
+    return *symbol == other.get_symbol();
   }
 
   std::string get_type() const override
@@ -69,17 +84,17 @@ public:
 
   const std::string &get_value() const
   {
-    return value;
+    return symbol->get_value();
   }
 
   const symbolt &get_symbol() const
   {
-    return symbol;
+    return *symbol;
   }
 
   void print(std::ostream &out) const override
   {
-    out << value;
+    out << *symbol;
   }
 };
 

@@ -7,6 +7,7 @@
 
 #include <string>
 #include <ostream>
+#include <memory>
 
 class symbolt
 {
@@ -32,6 +33,11 @@ public:
   bool operator<(const symbolt& other) const
   {
     return value < other.value;
+  }
+
+  virtual std::unique_ptr<symbolt> clone() const
+  {
+    return std::make_unique<symbolt>(*this);
   }
 
   std::string get_type() const
