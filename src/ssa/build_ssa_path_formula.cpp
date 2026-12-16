@@ -51,8 +51,12 @@ void build_ssa_path_formulat::build_init_assign_segment(
     context.set_current_version(it->get_symbol(), ssa_sym);
   }
 
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+
   result.push(std::make_unique<init_assign_segmentt>(
         segment.get_mode(),
+        cur_time_ssa.clone(),
         std::move(new_assigns)));
 }
 
@@ -93,9 +97,13 @@ void build_ssa_path_formulat::build_reset_assign_segment(
    
     context.set_current_version(it->get_symbol(), ssa_sym);
   }
-
+  
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+ 
   result.push(std::make_unique<reset_assign_segmentt>(
         segment.get_mode(),
+        cur_time_ssa.clone(),
         std::move(new_assigns)));
 }
 
@@ -105,8 +113,12 @@ void build_ssa_path_formulat::build_init_guard_segment(
 {
   auto &expr = segment.get_expr();
   
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+  
   auto new_segment = std::make_unique<init_guard_segmentt>(
     segment.get_mode(),
+    cur_time_ssa.clone(),
     build_bool_expr(expr));
 
   result.push(std::move(new_segment));
@@ -118,8 +130,12 @@ void build_ssa_path_formulat::build_jump_guard_segment(
 {
   auto &expr = segment.get_expr();
   
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+  
   auto new_segment = std::make_unique<jump_guard_segmentt>(
     segment.get_mode(),
+    cur_time_ssa.clone(),
     build_bool_expr(expr));
 
   result.push(std::move(new_segment));
@@ -131,8 +147,12 @@ void build_ssa_path_formulat::build_goal_guard_segment(
 {
   auto &expr = segment.get_expr();
   
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+  
   auto new_segment = std::make_unique<goal_guard_segmentt>(
     segment.get_mode(),
+    cur_time_ssa.clone(),
     build_bool_expr(expr));
 
   result.push(std::move(new_segment));
@@ -142,7 +162,17 @@ void build_ssa_path_formulat::build_invt_segment(
   const invt_segmentt &segment,
   ssa_path_formulat &result)
 {
-  assert(0 && "Not yet implemented");
+  auto &expr = segment.get_expr();
+  
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+  
+  auto new_segment = std::make_unique<invt_segmentt>(
+    segment.get_mode(),
+    cur_time_ssa.clone(),
+    build_bool_expr(expr));
+
+  result.push(std::move(new_segment));
 }
 
 void build_ssa_path_formulat::build_odes_segment(
@@ -166,11 +196,14 @@ void build_ssa_path_formulat::build_odes_segment(
     context.set_current_version(*sym, sol_ssa);
   }
 
+  const ssa_symbolt &cur_time_ssa = 
+    context.get_current_version(segment.get_time_symbol());
+  
   auto new_segment = std::make_unique<odes_segmentt>(
     segment.get_mode(),
+    cur_time_ssa.clone(),
     std::move(new_init_syms),
-    std::move(new_sol_syms),
-    segment.get_time_symbol());
+    std::move(new_sol_syms));
 
   result.push(std::move(new_segment));
 }

@@ -283,12 +283,12 @@ public:
   {
   }
 
-  intervalt &get_time_domain()
+  intervalt &get_time_domain() const
   {
     return *time_domain;
   }
 
-  std::vector<std::unique_ptr<invtt>> &get_invariants()
+  const std::vector<std::unique_ptr<invtt>> &get_invariants() const
   {
     return invariants;
   }

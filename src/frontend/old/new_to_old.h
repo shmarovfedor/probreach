@@ -50,7 +50,7 @@ node *new_to_old(ort &e);
 node *new_to_old(xort &e);
 
 std::pair<node *, node *> new_to_old(intervalt &e);
-std::vector<node *> new_to_old(std::vector<std::unique_ptr<invtt>> &e);
+std::vector<node *> new_to_old(const std::vector<std::unique_ptr<invtt>> &e);
 
 node *new_to_old(rvaluet &e);
 std::pair<std::string, node *> new_to_old(assignt &e);

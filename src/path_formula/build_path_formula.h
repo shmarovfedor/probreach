@@ -14,6 +14,7 @@ class build_path_formulat
 {
 private:
   symbol_tablet sym_table;
+  const static symbolt time_name;
 
 public:
   build_path_formulat(symbol_tablet &sym_table) : sym_table(sym_table)
@@ -23,9 +24,11 @@ public:
   void build(path_formulat &path_formula, tracet &trace);
 
 private:
+  std::unique_ptr<assignt> build_time_var(const modet *mode);
   void build_init_assign_segment(path_formulat &path_formula, tracet &trace);
   void build_init_guard_segment(path_formulat &path_formula, tracet &trace);
   void build_odes_segment(path_formulat &path_formula, const modet *mode);
+  void build_invt_segment(path_formulat &path_formula, const modet *mode);
   void build_jump_guard_segment(
       path_formulat &path_formula, 
       const transitiont *transition);

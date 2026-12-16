@@ -319,7 +319,7 @@ std::pair<node *, node *> new_to_old(intervalt &e)
   return res;
 }
 
-std::vector<node *> new_to_old(std::vector<std::unique_ptr<invtt>> &e)
+std::vector<node *> new_to_old(const std::vector<std::unique_ptr<invtt>> &e)
 {
   std::vector<node *> res;
   for (auto &it : e)

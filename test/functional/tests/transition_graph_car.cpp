@@ -29,12 +29,15 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   // parsing the model
   frontendt frontend;
   
-  std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
-    "/cars/car_stopping_nonlinear_1.pdrh";
+  //std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
+  //  "cars/car_stopping_nonlinear_1.pdrh";
 
   //std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
   //  "good/good_4.pdrh";
 
+  std::string model_path = string(PROBREACH_TEST_MODELS_DIR) + "/" +
+    "bb/bb.pdrh";
+  
   if (frontend.parse(model_path) != 0)
     return EXIT_FAILURE;
 
@@ -53,8 +56,9 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   transition_graph_builder.build(graph);
   std::cout << "Transition graph:\n";
   std::cout << graph;
-  build_tracest trace_gen(model, graph, sym_table, 3);
+  //build_tracest trace_gen(model, graph, sym_table, 3);
   //build_tracest trace_gen(model, graph, sym_table, 0);
+  build_tracest trace_gen(model, graph, sym_table, 1);
   std::cout << "Traces:\n";
   build_path_formulat formula_builder(sym_table);
   build_ssa_path_formulat ssa_formula_builder;

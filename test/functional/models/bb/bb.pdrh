@@ -1,0 +1,40 @@
+[0.1] D;
+[9.8067] g;
+[0.9] K;
+
+[-100, 100] x;
+[-100, 100] v;
+
+{
+mode 1;
+time: [0, 10];
+
+invt:
+  (x >= 0);
+
+flow:
+  d/dt[x] = v;
+  d/dt[v] = -g;
+jump:
+  (x = 0) ==> @2(and (x' = x) (v' = -K*v));
+}
+
+{
+mode 2;
+time: [0, 11];
+
+invt:
+  (v >= 0);
+
+flow:
+  d/dt[x] = v;
+  d/dt[v] = -g;
+jump:
+  (v = 0) ==> @1(and (x' = x) (v' = v));
+}
+
+init:
+@1 (and (x >= 14) (x <= 15) (v = 0));
+
+goal:
+@2 (and (x >= 10));

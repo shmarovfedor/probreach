@@ -15,16 +15,23 @@ class path_segmentt
 {
 private:
   const modet* mode;
+  std::unique_ptr<symbolt> time_sym;
 
 public:
 
-  path_segmentt(const modet *mode) : mode(mode)
+  path_segmentt(const modet *mode, std::unique_ptr<symbolt> time_sym) 
+    : mode(mode), time_sym(std::move(time_sym))
   {
   }
 
   const modet* get_mode() const
   {
     return mode;
+  }
+
+  const symbolt &get_time_symbol() const
+  {
+    return *time_sym;
   }
 
   virtual ~path_segmentt() = default;
@@ -44,12 +51,16 @@ public:
 class guard_segmentt : public path_segmentt
 {
 private:
-  //const bool_exprt &guard_expr;
   std::unique_ptr<bool_exprt> guard_expr;
 
 public:
-  guard_segmentt(const modet *mode, std::unique_ptr<bool_exprt> guard_expr) 
-    : path_segmentt(mode), guard_expr(std::move(guard_expr))
+  guard_segmentt(
+      const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
+      std::unique_ptr<bool_exprt> guard_expr) 
+    : 
+    path_segmentt(mode, std::move(time_sym)), 
+    guard_expr(std::move(guard_expr))
   {
   }
 
@@ -60,8 +71,12 @@ public:
   
   void print(std::ostream &out) const override
   {
-    out << "; " << get_type() << "\n";
+    out << "; " << get_type() << " over " << get_time_symbol() << "\n";
     out << *guard_expr << "\n";
+    out << "-------------------------\n";
+    out << "            |\n";
+    out << "            V\n";
+    out << "-------------------------\n";
   }
 };
 
@@ -70,8 +85,9 @@ class init_guard_segmentt : public guard_segmentt
 public:
   init_guard_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::unique_ptr<bool_exprt> guard_expr) 
-    : guard_segmentt(mode, std::move(guard_expr))
+    : guard_segmentt(mode, std::move(time_sym), std::move(guard_expr))
   {
   }
 
@@ -86,8 +102,9 @@ class goal_guard_segmentt : public guard_segmentt
 public:
   goal_guard_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::unique_ptr<bool_exprt> guard_expr) 
-    : guard_segmentt(mode, std::move(guard_expr))
+    : guard_segmentt(mode, std::move(time_sym), std::move(guard_expr))
   {
   }
   
@@ -102,8 +119,9 @@ class jump_guard_segmentt : public guard_segmentt
 public:
   jump_guard_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::unique_ptr<bool_exprt> guard_expr) 
-    : guard_segmentt(mode, std::move(guard_expr))
+    : guard_segmentt(mode, std::move(time_sym), std::move(guard_expr))
   {
   }
   
@@ -123,8 +141,9 @@ public:
   
   assign_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::vector<std::unique_ptr<assignt>> assigns)
-    : path_segmentt(mode), assigns(std::move(assigns))
+    : path_segmentt(mode, std::move(time_sym)), assigns(std::move(assigns))
   {
   }
 
@@ -135,7 +154,7 @@ public:
   
   void print(std::ostream &out) const override
   {
-    out << "; " << get_type() << "\n";
+    out << "; " << get_type() << " over " << get_time_symbol() << "\n";
     for(auto &it : assigns)
       out << *it << "\n";
   }
@@ -146,8 +165,9 @@ class init_assign_segmentt : public assign_segmentt
 public:
   init_assign_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::vector<std::unique_ptr<assignt>> assigns)
-    : assign_segmentt(mode, std::move(assigns))
+    : assign_segmentt(mode, std::move(time_sym), std::move(assigns))
   {
   }
  
@@ -162,8 +182,9 @@ class reset_assign_segmentt : public assign_segmentt
 public:
   reset_assign_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::vector<std::unique_ptr<assignt>> assigns)
-    : assign_segmentt(mode, std::move(assigns))
+    : assign_segmentt(mode, std::move(time_sym), std::move(assigns))
   {
   }
   
@@ -179,20 +200,21 @@ class odes_segmentt : public path_segmentt
 private:
   std::vector<std::unique_ptr<symbolt>> initial_syms;
   std::vector<std::unique_ptr<symbolt>> solution_syms;
-  const symbolt &time_sym;
+  std::unique_ptr<symbolt> flow_id;
 
 public:
   odes_segmentt(
       const modet *mode, 
+      std::unique_ptr<symbolt> time_sym, 
       std::vector<std::unique_ptr<symbolt>> initial_syms,
-      std::vector<std::unique_ptr<symbolt>> solution_syms,
-      const symbolt &time_sym) 
+      std::vector<std::unique_ptr<symbolt>> solution_syms) 
     : 
-      path_segmentt(mode), 
+      path_segmentt(mode, std::move(time_sym)), 
       initial_syms(std::move(initial_syms)),
-      solution_syms(std::move(solution_syms)),
-      time_sym(std::move(time_sym))
+      solution_syms(std::move(solution_syms))
   {
+    flow_id = std::make_unique<symbolt>(
+        "flow@" + get_mode()->get_symbol().get_value());
   }
 
   const std::vector<std::unique_ptr<symbolt>> &get_initial_symbols() const
@@ -200,16 +222,16 @@ public:
     return initial_syms;
   }
 
+  const symbolt &get_flow_id()
+  {
+    return *flow_id;
+  }
+
   const std::vector<std::unique_ptr<symbolt>> &get_solution_symbols() const
   {
     return solution_syms;
   }
 
-  const symbolt &get_time_symbol() const
-  {
-    return time_sym;
-  }
-  
   std::string get_type() const override
   {
     return "odes_segmentt";
@@ -217,33 +239,13 @@ public:
  
   void print(std::ostream &out) const override
   {
-    out << "; " << get_type() << "\n";
+    out << "; " << get_type() << " over " << get_time_symbol() << "\n";
     
     for (size_t i = 0; i < initial_syms.size(); ++i)
     {
-      out << *solution_syms[i] << " <- ";
-      out << "flow(@" << get_mode()->get_symbol() 
-        << " | " << time_sym << ") <- ";
-      out << *initial_syms[i] << "\n";
+      out << "[" << *solution_syms[i] << ", ";
+      out << *initial_syms[i] << "] : " << *flow_id << "\n";
     }
-
-    /*
-    out << "[";
-    for (size_t i = 0; i < initial_syms.size() - 1; ++i)
-      out << *initial_syms[i] << ", ";
-    
-    out << *initial_syms.back();
-    out << "] --> "; 
-    out << "flow(@" << get_mode()->get_symbol() 
-      << " | " << time_sym << ") --> ";
-
-    out << "[";
-    for (size_t i = 0; i < solution_syms.size() - 1; ++i)
-      out << *solution_syms[i] << ", ";
-
-    out << *solution_syms.back();
-    out << "]\n";
-    */
   }
 };
 
@@ -251,26 +253,21 @@ public:
 class invt_segmentt : public path_segmentt
 {
 private:
-  const bool_exprt &invt_expr;
-  const symbolt &time_sym;
+  std::unique_ptr<bool_exprt> invt_expr;
 
 public:
   invt_segmentt(
       const modet *mode,
-      const bool_exprt &invt_expr, 
-      const symbolt &time_sym)
-    : path_segmentt(mode), invt_expr(invt_expr), time_sym(time_sym)
+      std::unique_ptr<symbolt> time_sym, 
+      std::unique_ptr<bool_exprt> invt_expr)
+    : path_segmentt(mode, std::move(time_sym)), 
+    invt_expr(std::move(invt_expr))
   {
   }
 
-  const bool_exprt &get_expr()
+  const bool_exprt &get_expr() const
   {
-    return invt_expr;
-  }
-
-  const symbolt &get_time_symbol()
-  {
-    return time_sym;
+    return *invt_expr;
   }
   
   std::string get_type() const override
@@ -280,8 +277,9 @@ public:
   
   void print(std::ostream &out) const override
   {
-    out << "; " << get_type() << "\n";
-    out << "invariant(" << time_sym << " | " << invt_expr << ")\n";
+    out << "; " << get_type() << " over " << get_time_symbol() << "\n";
+    out << "forall_t(" << *invt_expr << ") @ " 
+      << get_mode()->get_symbol() << "\n";
   }
 };
 
