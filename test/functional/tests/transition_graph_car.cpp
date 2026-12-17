@@ -23,6 +23,7 @@
 #include "build_ssa_path_formula.h"
 #include "query.h"
 #include "build_query.h"
+#include "smt_generator.h"
 
 using namespace std;
 
@@ -65,6 +66,7 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   build_path_formulat formula_builder(sym_table);
   build_ssa_path_formulat ssa_formula_builder;
   build_queryt query_builder;
+  smt_generatort smt_gen;
   while (tracet* trace = trace_gen.next())
   {
     std::cout << *trace << "\n";
@@ -83,6 +85,9 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
     query_builder.build_goal_reachability(ssa_path_formula, query);
     std::cout << "Query:\n";
     std::cout << query;
+    std::cout << "++++++++++\n";
+    std::cout << "SMT formula:\n";
+    smt_gen.generate(query, std::cout);
     std::cout << "==========\n";
   }
 }

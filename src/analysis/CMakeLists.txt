@@ -14,6 +14,7 @@ file(GLOB PROBREACH_ANALYSIS_SRC
         ${PROBREACH_SOURCE_DIR}/ssa/build_ssa_path_formula.cpp
         ${PROBREACH_SOURCE_DIR}/query/build_query.cpp
         ${PROBREACH_SOURCE_DIR}/solver/dreal_solver.cpp
+        ${PROBREACH_SOURCE_DIR}/codegen/smt_generator.cpp
         ${PROBREACH_SOURCE_DIR}/codegen/smt2_generator.cpp)
 
 add_library(probreach_analysis ${PROBREACH_ANALYSIS_SRC})

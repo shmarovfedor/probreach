@@ -22,7 +22,7 @@ void complete_modelt::visit(symbol_tablet &sym_table, modet &mode)
 
 void complete_modelt::visit(symbol_tablet &sym_table, flowt &flow)
 {
-  std::vector<std::unique_ptr<odet>> &odes = flow.get_odes();
+  const std::vector<std::unique_ptr<odet>> &odes = flow.get_odes();
   std::vector<symbolt> ode_syms;
   for (auto it = odes.cbegin(); it != odes.cend(); ++it)
     ode_syms.push_back((*it)->get_symbol());

@@ -25,6 +25,21 @@ private:
 
 public:
 
+  const auto &get_symbols_declarations() const
+  {
+    return syms_declarations;
+  }
+
+  const auto &get_flow_definitions() const
+  {
+    return flow_definitions;
+  }
+
+  const auto &get_ssa_path_formula() const
+  {
+    return ssa_path_formula;
+  }
+
   void print(std::ostream &out) const
   {
     out << "; symbols declaration\n";

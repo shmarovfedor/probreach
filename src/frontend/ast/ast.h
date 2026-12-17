@@ -105,7 +105,7 @@ public:
     return "flowt";
   }
 
-  std::vector<std::unique_ptr<odet>> &get_odes()
+  const std::vector<std::unique_ptr<odet>> &get_odes() const
   {
     return odes;
   }
