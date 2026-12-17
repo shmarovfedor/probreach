@@ -33,10 +33,31 @@ public:
           role(role)
   {
   }
+  
+  bool operator==(const ssa_symbolt &other) const
+  {
+    return symbolt::operator==(other) && 
+      mode->get_symbol() == other.mode->get_symbol() &&
+      depth == other.depth &&
+      role == other.role;
+  }
+  
+  bool operator<(const ssa_symbolt& other) const
+  {
+    return symbolt::operator<(other) || 
+      depth < other.depth ||
+      role < other.role ||
+      mode->get_symbol() < other.mode->get_symbol();
+  }
 
   const size_t get_depth() const
   {
     return depth;
+  }
+
+  const std::string get_type() const override
+  {
+    return "ssa_symbolt";
   }
 
   std::unique_ptr<symbolt> clone() const override

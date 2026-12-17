@@ -40,7 +40,7 @@ public:
     return std::make_unique<symbolt>(*this);
   }
 
-  std::string get_type() const
+  virtual const std::string get_type() const
   {
     return "symbolt";
   }

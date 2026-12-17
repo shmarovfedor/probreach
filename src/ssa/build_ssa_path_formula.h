@@ -10,6 +10,8 @@
 
 class build_ssa_path_formulat
 {
+  friend class build_queryt;
+
 private:
   ssa_contextt context;
 

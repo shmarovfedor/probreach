@@ -21,6 +21,8 @@
 #include "ssa_context.h"
 #include "ssa_path_formula.h"
 #include "build_ssa_path_formula.h"
+#include "query.h"
+#include "build_query.h"
 
 using namespace std;
 
@@ -58,14 +60,15 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
   std::cout << graph;
   //build_tracest trace_gen(model, graph, sym_table, 3);
   //build_tracest trace_gen(model, graph, sym_table, 0);
-  build_tracest trace_gen(model, graph, sym_table, 1);
+  build_tracest trace_gen(model, graph, sym_table, 3);
   std::cout << "Traces:\n";
   build_path_formulat formula_builder(sym_table);
   build_ssa_path_formulat ssa_formula_builder;
+  build_queryt query_builder;
   while (tracet* trace = trace_gen.next())
   {
     std::cout << *trace << "\n";
-    std::cout << "----------\n";
+    std::cout << "++++++++++\n";
     path_formulat path_formula;
     formula_builder.build(path_formula, *trace);
     std::cout << "Path formula:\n";
@@ -75,6 +78,11 @@ TEST(transition_graph_car_test, testing_transition_graph_car)
     ssa_formula_builder.build(path_formula, ssa_path_formula);
     std::cout << "SSA path formula:\n";
     std::cout << ssa_path_formula;
+    std::cout << "++++++++++\n";
+    queryt query;
+    query_builder.build_goal_reachability(ssa_path_formula, query);
+    std::cout << "Query:\n";
+    std::cout << query;
     std::cout << "==========\n";
   }
 }

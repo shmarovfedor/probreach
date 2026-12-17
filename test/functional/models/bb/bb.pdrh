@@ -6,7 +6,7 @@
 [-100, 100] v;
 
 {
-mode 1;
+mode down;
 time: [0, 10];
 
 invt:
@@ -16,25 +16,26 @@ flow:
   d/dt[x] = v;
   d/dt[v] = -g;
 jump:
-  (x = 0) ==> @2(and (x' = x) (v' = -K*v));
+  (x = 0) ==> @up(and (x' = x) (v' = -K*v));
 }
 
 {
-mode 2;
+mode up;
 time: [0, 11];
 
 invt:
   (v >= 0);
+  (x >= 0);
 
 flow:
   d/dt[x] = v;
   d/dt[v] = -g;
 jump:
-  (v = 0) ==> @1(and (x' = x) (v' = v));
+  (v = 0) ==> @down(and (x' = x) (v' = v));
 }
 
 init:
-@1 (and (x >= 14) (x <= 15) (v = 0));
+@down (and (x >= 14) (x <= 15) (v = 0));
 
 goal:
-@2 (and (x >= 10));
+@up (and (x >= 10));

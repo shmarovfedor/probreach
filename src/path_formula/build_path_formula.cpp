@@ -2,13 +2,13 @@
 
 #include "build_path_formula.h"
 
-const symbolt build_path_formulat::time_name("!time");
+const symbolt build_path_formulat::default_time_symbol("!time");
 
-std::unique_ptr<assignt> build_path_formulat::build_time_var(
+std::unique_ptr<assignt> build_path_formulat::build_time_bounds(
     const modet *mode)
 {
   return std::make_unique<assignt>(
-      std::make_unique<symbolt>(build_path_formulat::time_name),
+      build_path_formulat::default_time_symbol.clone(),
       mode->get_time_domain().clone());
 }
 
@@ -87,11 +87,11 @@ void build_path_formulat::build_init_assign_segment(
     sym_table.lookup(trace.get_init()->get_mode_id()));
 
   // create and assign a time variable
-  init_assigns.push_back(build_time_var(init_mode));
+  init_assigns.push_back(build_time_bounds(init_mode));
 
   auto init_assign = std::make_unique<init_assign_segmentt>(
     init_mode,
-    build_path_formulat::time_name.clone(),
+    build_path_formulat::default_time_symbol.clone(),
     std::move(init_assigns));
   path_formula.push(std::move(init_assign));
 }
@@ -104,7 +104,7 @@ void build_path_formulat::build_init_guard_segment(
     sym_table.lookup(trace.get_init()->get_mode_id()));
   auto init = std::make_unique<init_guard_segmentt>(
     init_mode,
-    build_path_formulat::time_name.clone(),
+    build_path_formulat::default_time_symbol.clone(),
     trace.get_init()->get_condition().clone());
 
   path_formula.push(std::move(init));
@@ -124,7 +124,7 @@ void build_path_formulat::build_odes_segment(
 
   auto odes_seg = std::make_unique<odes_segmentt>(
       mode,
-      build_path_formulat::time_name.clone(),
+      build_path_formulat::default_time_symbol.clone(),
       std::move(initial_syms),
       std::move(solution_syms));
   path_formula.push(std::move(odes_seg));
@@ -134,14 +134,18 @@ void build_path_formulat::build_invt_segment(
     path_formulat &path_formula, 
     const modet *mode)
 {
+  std::vector<std::unique_ptr<bool_exprt>> invt_exprs;
+  // combining all invariants into a single expression (and expr_1, expr_2, ...)
   for (auto &it : mode->get_invariants())
-  {
-    auto invt = std::make_unique<invt_segmentt>(
-      mode,
-      build_path_formulat::time_name.clone(),
-      it->get_condition().clone());
-    path_formula.push(std::move(invt));
-  }
+    invt_exprs.push_back(it->get_condition().clone());
+
+  auto new_invt_expr = std::make_unique<andt>(std::move(invt_exprs));
+
+  auto invt = std::make_unique<invt_segmentt>(
+    mode,
+    build_path_formulat::default_time_symbol.clone(),
+    std::move(new_invt_expr));
+  path_formula.push(std::move(invt));
 }
 
 void build_path_formulat::build_jump_guard_segment(
@@ -150,7 +154,7 @@ void build_path_formulat::build_jump_guard_segment(
 {
   auto jump = std::make_unique<jump_guard_segmentt>(
     transition->get_source(),
-    build_path_formulat::time_name.clone(),
+    build_path_formulat::default_time_symbol.clone(),
     transition->get_jump()->get_guard().clone());
   path_formula.push(std::move(jump));
 }
@@ -164,11 +168,11 @@ void build_path_formulat::build_reset_assign_segment(
     reset_assigns.push_back(it->clone());
   
   // create and assign a time variable
-  reset_assigns.push_back(build_time_var(transition->get_target()));
+  reset_assigns.push_back(build_time_bounds(transition->get_target()));
   
   auto reset = std::make_unique<reset_assign_segmentt>(
     transition->get_target(),
-    build_path_formulat::time_name.clone(),
+    build_path_formulat::default_time_symbol.clone(),
     std::move(reset_assigns));
   path_formula.push(std::move(reset));
 }
@@ -181,7 +185,7 @@ void build_path_formulat::build_goal_guard_segment(
     sym_table.lookup(trace.get_goal()->get_mode_id()));
   auto goal = std::make_unique<goal_guard_segmentt>(
     goal_mode,
-    build_path_formulat::time_name.clone(),
+    build_path_formulat::default_time_symbol.clone(),
     trace.get_goal()->get_condition().clone());
   path_formula.push(std::move(goal));
 }
