@@ -36,6 +36,7 @@ public:
 
   virtual ~path_segmentt() = default;
   virtual void print(std::ostream &out) const = 0;
+  virtual std::unique_ptr<path_segmentt> clone() const = 0;
   
   friend std::ostream &operator<<(std::ostream &os, const path_segmentt &e)
   {
@@ -68,7 +69,7 @@ public:
   {
     return *guard_expr;
   }
-  
+
   void print(std::ostream &out) const override
   {
     out << "; " << get_type() << " over " << get_time_symbol() << "\n";
@@ -90,6 +91,14 @@ public:
     : guard_segmentt(mode, std::move(time_sym), std::move(guard_expr))
   {
   }
+  
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    return std::make_unique<init_guard_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        get_expr().clone());
+  }
 
   std::string get_type() const override
   {
@@ -108,6 +117,14 @@ public:
   {
   }
   
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    return std::make_unique<goal_guard_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        get_expr().clone());
+  }
+  
   std::string get_type() const override
   {
     return "goal_guard_segmentt";
@@ -123,6 +140,14 @@ public:
       std::unique_ptr<bool_exprt> guard_expr) 
     : guard_segmentt(mode, std::move(time_sym), std::move(guard_expr))
   {
+  }
+  
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    return std::make_unique<jump_guard_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        get_expr().clone());
   }
   
   std::string get_type() const override
@@ -170,6 +195,18 @@ public:
     : assign_segmentt(mode, std::move(time_sym), std::move(assigns))
   {
   }
+  
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    std::vector<std::unique_ptr<assignt>> new_assigns;
+    for (auto &it : get_assignments())
+      new_assigns.push_back(it->clone());
+    
+    return std::make_unique<init_assign_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        std::move(new_assigns));
+  }
  
   std::string get_type() const override
   {
@@ -186,6 +223,18 @@ public:
       std::vector<std::unique_ptr<assignt>> assigns)
     : assign_segmentt(mode, std::move(time_sym), std::move(assigns))
   {
+  }
+  
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    std::vector<std::unique_ptr<assignt>> new_assigns;
+    for (auto &it : get_assignments())
+      new_assigns.push_back(it->clone());
+    
+    return std::make_unique<reset_assign_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        std::move(new_assigns));
   }
   
   std::string get_type() const override
@@ -216,13 +265,31 @@ public:
     flow_id = std::make_unique<symbolt>(
         "flow@" + get_mode()->get_symbol().get_value());
   }
+  
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    std::vector<std::unique_ptr<symbolt>> new_initial_syms;
+    std::vector<std::unique_ptr<symbolt>> new_solution_syms;
+
+    for (auto &it : initial_syms)
+      new_initial_syms.push_back(it->clone());
+    
+    for (auto &it : solution_syms)
+      new_solution_syms.push_back(it->clone());
+
+    return std::make_unique<odes_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        std::move(new_initial_syms),
+        std::move(new_solution_syms));
+  }
 
   const std::vector<std::unique_ptr<symbolt>> &get_initial_symbols() const
   {
     return initial_syms;
   }
 
-  const symbolt &get_flow_id()
+  const symbolt &get_flow_id() const
   {
     return *flow_id;
   }
@@ -263,6 +330,14 @@ public:
     : path_segmentt(mode, std::move(time_sym)), 
     invt_expr(std::move(invt_expr))
   {
+  }
+
+  std::unique_ptr<path_segmentt> clone() const override
+  {
+    return std::make_unique<invt_segmentt>(
+        get_mode(),
+        get_time_symbol().clone(),
+        invt_expr->clone());
   }
 
   const bool_exprt &get_expr() const

@@ -71,15 +71,15 @@ public:
     if (mode)
       out << "@" << mode->get_symbol();
 
-    out << "!" << depth;
+    out << "!" << depth << "?";
 
     switch (role)
     {
       case ssa_flow_rolet::initial:
-        out << "#0";
+        out << "0";
         break;
       case ssa_flow_rolet::solution:
-        out << "#t";
+        out << "t";
         break;
       default:
         throw std::runtime_error("unknown ssa_flow_rolet option");
